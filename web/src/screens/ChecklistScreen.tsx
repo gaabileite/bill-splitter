@@ -1,5 +1,5 @@
 import { formatMoney } from "../lib/money";
-import { subtotalOf, tipCents, type Item } from "../lib/split";
+import { shareOf, subtotalOf, tipCents, type Item } from "../lib/split";
 import { Button, Icon } from "../ui";
 import { Screen } from "./Layout";
 import { TipPicker } from "./TipPicker";
@@ -9,8 +9,12 @@ interface Props {
   subtitle?: string;
   items: Item[];
   selected: string[];
+  /** itemId -> number of people sharing it (missing = 1) */
+  splits: Record<string, number>;
   currency: string;
   onToggle: (id: string) => void;
+  /** Tap the split button: 1 -> 2 -> 3 ... */
+  onCycleSplit: (id: string) => void;
   /** When omitted, no tip is asked on this screen. */
   tip?: { pct: number; onChange: (p: number) => void };
   onBack: () => void;
@@ -18,8 +22,8 @@ interface Props {
   nextLabel: string;
 }
 
-export function ChecklistScreen({ title, subtitle, items, selected, currency, onToggle, tip, onBack, onNext, nextLabel }: Props) {
-  const subtotal = subtotalOf(items, selected);
+export function ChecklistScreen({ title, subtitle, items, selected, splits, currency, onToggle, onCycleSplit, tip, onBack, onNext, nextLabel }: Props) {
+  const subtotal = subtotalOf(items, selected, splits);
   const tipAmt = tip ? tipCents(subtotal, tip.pct) : 0;
   const total = subtotal + tipAmt;
   const money = (c: number) => formatMoney(c, currency);
@@ -45,19 +49,39 @@ export function ChecklistScreen({ title, subtitle, items, selected, currency, on
         </>
       }
     >
+      <p className="body-sm muted hint">sharing something? tap the number on it to say how many people split it.</p>
       <ul className="list" aria-label="Bill items">
         {items.map((it, i) => {
           const on = selected.includes(it.id);
+          const n = splits[it.id] ?? 1;
           return (
             <li key={it.id} className="sp-enter" style={{ ["--i" as string]: Math.min(i, 10) }}>
-              <label className={`itemrow${on ? " itemrow--on" : ""}`}>
-                <input type="checkbox" checked={on} onChange={() => onToggle(it.id)} />
-                <span className="itemrow__box" aria-hidden="true">
-                  {on && <Icon name="check" size={16} />}
-                </span>
-                <span className="itemrow__name h3">{it.name}</span>
-                <span className="itemrow__price h3 sp-num">{money(it.priceCents)}</span>
-              </label>
+              <div className={`itemrow${on ? " itemrow--on" : ""}`}>
+                <label className="itemrow__main">
+                  <input type="checkbox" checked={on} onChange={() => onToggle(it.id)} />
+                  <span className="itemrow__box" aria-hidden="true">
+                    {on && <Icon name="check" size={16} />}
+                  </span>
+                  <span className="itemrow__text">
+                    <span className="itemrow__name h3">{it.name}</span>
+                    {n > 1 && (
+                      <span className="itemrow__share caption sp-num">
+                        your share {money(shareOf(it, n))}
+                      </span>
+                    )}
+                  </span>
+                  <span className="itemrow__price h3 sp-num">{money(it.priceCents)}</span>
+                </label>
+                <button
+                  type="button"
+                  className={`splitbtn${n > 1 ? " splitbtn--on" : ""}`}
+                  aria-label={`how many people split ${it.name}? now ${n}`}
+                  onClick={() => onCycleSplit(it.id)}
+                >
+                  <Icon name="users" size={14} />
+                  <span className="sp-num">{n}</span>
+                </button>
+              </div>
             </li>
           );
         })}

@@ -7,7 +7,7 @@ Take or upload a photo of a restaurant bill, and the app reads the items and pri
 - **My Bill**: tick the items you had; the total updates as you go, with a tip percentage added at the end.
 - **Everyone's Bill**: choose the number of people and whether the tip is the same for everyone. Go person by person (name, then items). The last page shows what each person owes.
 
-Items ticked by more than one person are shared equally between them. Anything nobody picked is flagged on the summary.
+Sharing a plate? Tap the number on an item (1, 2, 3 …) to say how many people split it; everyone pays their part. The summary flags items nobody picked, items only partly covered, and items claimed more than once.
 
 ## Stack
 

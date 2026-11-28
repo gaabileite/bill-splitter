@@ -1,4 +1,4 @@
-import type { Item } from "../lib/split";
+import { nextSplit, type Item } from "../lib/split";
 
 export type Step = "landing" | "review" | "mode" | "single" | "groupSetup" | "person" | "summary";
 
@@ -6,6 +6,8 @@ export interface Person {
   id: string;
   name: string;
   selected: string[];
+  /** itemId -> number of people who shared it (missing = 1) */
+  splits: Record<string, number>;
   tipPct: number;
 }
 
@@ -15,6 +17,7 @@ export interface State {
   items: Item[];
   /** Single-person mode */
   mine: string[];
+  mineSplits: Record<string, number>;
   myTipPct: number;
   /** Group mode */
   sameTip: boolean;
@@ -31,6 +34,7 @@ export const initialState: State = {
   currency: "USD",
   items: [],
   mine: [],
+  mineSplits: {},
   myTipPct: DEFAULT_TIP,
   sameTip: true,
   sharedTipPct: DEFAULT_TIP,
@@ -44,6 +48,8 @@ export type Action =
   | { type: "itemsConfirmed"; items: Item[] }
   | { type: "goto"; step: Step }
   | { type: "toggleMine"; id: string }
+  | { type: "cycleMineSplit"; id: string }
+  | { type: "cyclePersonSplit"; id: string }
   | { type: "setMyTip"; pct: number }
   | { type: "startGroup"; count: number; sameTip: boolean }
   | { type: "setName"; name: string }
@@ -67,11 +73,23 @@ export function reducer(s: State, a: Action): State {
     case "itemsLoaded":
       return { ...initialState, step: "review", items: a.items, currency: a.currency };
     case "itemsConfirmed":
-      return { ...s, items: a.items, mine: [], people: [], step: "mode" };
+      return { ...s, items: a.items, mine: [], mineSplits: {}, people: [], step: "mode" };
     case "goto":
       return { ...s, step: a.step };
     case "toggleMine":
       return { ...s, mine: toggle(s.mine, a.id) };
+    case "cycleMineSplit":
+      return {
+        ...s,
+        mine: s.mine.includes(a.id) ? s.mine : [...s.mine, a.id],
+        mineSplits: { ...s.mineSplits, [a.id]: nextSplit(s.mineSplits[a.id] ?? 1) },
+      };
+    case "cyclePersonSplit":
+      return updatePerson(s, (p) => ({
+        ...p,
+        selected: p.selected.includes(a.id) ? p.selected : [...p.selected, a.id],
+        splits: { ...p.splits, [a.id]: nextSplit(p.splits[a.id] ?? 1) },
+      }));
     case "setMyTip":
       return { ...s, myTipPct: a.pct };
     case "startGroup":
@@ -82,6 +100,7 @@ export function reducer(s: State, a: Action): State {
           id: `p${i}`,
           name: s.people[i]?.name ?? "",
           selected: s.people[i]?.selected ?? [],
+          splits: s.people[i]?.splits ?? {},
           tipPct: s.people[i]?.tipPct ?? DEFAULT_TIP,
         })),
         personIdx: 0,

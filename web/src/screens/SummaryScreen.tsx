@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { formatMoney } from "../lib/money";
-import { personSubtotals, tipCents, unassigned, type Item } from "../lib/split";
+import { coverageIssues, personSubtotals, tipCents } from "../lib/split";
 import type { State } from "../state/billReducer";
 import { Button, Card, Chip, SectionHeader } from "../ui";
 import { Screen } from "./Layout";
@@ -21,15 +21,19 @@ export function SummaryScreen({
   const [copied, setCopied] = useState(false);
   const ids = people.map((p) => p.id);
   const selections = Object.fromEntries(people.map((p) => [p.id, p.selected]));
-  const subtotals = personSubtotals(items, ids, selections);
+  const splits = Object.fromEntries(people.map((p) => [p.id, p.splits]));
+  const subtotals = personSubtotals(items, ids, selections, splits);
   const rows = people.map((p, i) => {
     const sub = subtotals[p.id];
     const pct = sameTip ? sharedTipPct : p.tipPct;
     return { id: p.id, name: p.name.trim() || `Person ${i + 1}`, amount: sub + tipCents(sub, pct), pct };
   });
   const grand = rows.reduce((s, r) => s + r.amount, 0);
-  const left: Item[] = unassigned(items, ids, selections);
-  const leftCents = left.reduce((s, i) => s + i.priceCents, 0);
+  const issues = coverageIssues(items, ids, selections, splits);
+  const nobody = issues.filter((x) => x.covered === 0).map((x) => x.item);
+  const partial = issues.filter((x) => x.covered > 0 && x.covered < 1);
+  const over = issues.filter((x) => x.covered > 1);
+  const leftCents = issues.filter((x) => x.covered < 1).reduce((s, x) => s + Math.round(x.item.priceCents * (1 - x.covered)), 0);
   const money = (c: number) => formatMoney(c, currency);
 
   async function copy() {
@@ -68,10 +72,25 @@ export function SummaryScreen({
         </p>
       </Card>
 
-      {leftCents > 0 && (
+      {issues.length > 0 && (
         <div className="notice notice--warning" role="status">
-          <Chip tone="warning">heads up</Chip>{" "}
-          {left.length} {left.length === 1 ? "item" : "items"} ({money(leftCents)}) {left.length === 1 ? "hasn't" : "haven't"} been picked by anyone: {left.map((i) => i.name).join(", ")}. go back if someone forgot.
+          <Chip tone="warning">heads up</Chip>
+          {nobody.length > 0 && (
+            <p>
+              nobody picked: {nobody.map((i) => i.name).join(", ")}.
+            </p>
+          )}
+          {partial.length > 0 && (
+            <p>
+              not fully covered: {partial.map((x) => `${x.item.name} (${Math.round(x.covered * 100)}%)`).join(", ")}.
+            </p>
+          )}
+          {over.length > 0 && (
+            <p>
+              claimed more than once: {over.map((x) => x.item.name).join(", ")}. use the split button so it adds up to one.
+            </p>
+          )}
+          {leftCents > 0 && <p>about {money(leftCents)} isn't assigned yet. go back if someone forgot.</p>}
         </div>
       )}
 

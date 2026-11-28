@@ -19,6 +19,7 @@ const PATHS = {
   trash: ["M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"],
   minus: ["M5 12h14"],
   copy: ["M9 9h11v11H9z", "M5 15V4h11"],
+  users: ["M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1", "M16 5.5a3 3 0 0 1 0 5.5", "M18 14.2a5 5 0 0 1 3 4.8v1"],
 } as const;
 
 export type IconName = keyof typeof PATHS;

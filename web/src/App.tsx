@@ -37,8 +37,10 @@ export default function App() {
           subtitle="tick everything you had. your total updates as you go."
           items={s.items}
           selected={s.mine}
+          splits={s.mineSplits}
           currency={s.currency}
           onToggle={(id) => dispatch({ type: "toggleMine", id })}
+          onCycleSplit={(id) => dispatch({ type: "cycleMineSplit", id })}
           tip={{ pct: s.myTipPct, onChange: (pct) => dispatch({ type: "setMyTip", pct }) }}
           onBack={() => dispatch({ type: "goto", step: "mode" })}
           onNext={() => dispatch({ type: "reset" })}
@@ -76,8 +78,10 @@ export default function App() {
           subtitle={`person ${s.personIdx + 1} of ${s.people.length} · tick what ${p.name.trim() || "they"} had.`}
           items={s.items}
           selected={p.selected}
+          splits={p.splits}
           currency={s.currency}
           onToggle={(id) => dispatch({ type: "togglePerson", id })}
+          onCycleSplit={(id) => dispatch({ type: "cyclePersonSplit", id })}
           tip={s.sameTip ? undefined : { pct: p.tipPct, onChange: (pct) => dispatch({ type: "setPersonTip", pct }) }}
           onBack={() => dispatch({ type: "personBack" })}
           onNext={() => dispatch({ type: "personDone" })}
