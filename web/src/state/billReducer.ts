@@ -1,11 +1,12 @@
-import { nextSplit, type Item } from "../lib/split";
+import { nextSplit, type Item, type Picks } from "../lib/split";
 
 export type Step = "landing" | "review" | "mode" | "single" | "groupSetup" | "person" | "summary";
 
 export interface Person {
   id: string;
   name: string;
-  selected: string[];
+  /** itemId -> units this person had */
+  picks: Picks;
   /** itemId -> number of people who shared it (missing = 1) */
   splits: Record<string, number>;
   tipPct: number;
@@ -16,7 +17,7 @@ export interface State {
   currency: string;
   items: Item[];
   /** Single-person mode */
-  mine: string[];
+  mine: Picks;
   mineSplits: Record<string, number>;
   myTipPct: number;
   /** Group mode */
@@ -33,7 +34,7 @@ export const initialState: State = {
   step: "landing",
   currency: "USD",
   items: [],
-  mine: [],
+  mine: {},
   mineSplits: {},
   myTipPct: DEFAULT_TIP,
   sameTip: true,
@@ -47,13 +48,13 @@ export type Action =
   | { type: "itemsLoaded"; items: Item[]; currency: string }
   | { type: "itemsConfirmed"; items: Item[] }
   | { type: "goto"; step: Step }
-  | { type: "toggleMine"; id: string }
+  | { type: "setMinePick"; id: string; count: number }
   | { type: "cycleMineSplit"; id: string }
   | { type: "cyclePersonSplit"; id: string }
   | { type: "setMyTip"; pct: number }
   | { type: "startGroup"; count: number; sameTip: boolean }
   | { type: "setName"; name: string }
-  | { type: "togglePerson"; id: string }
+  | { type: "setPersonPick"; id: string; count: number }
   | { type: "setPersonTip"; pct: number }
   | { type: "setSharedTip"; pct: number }
   | { type: "nameDone" }
@@ -62,7 +63,13 @@ export type Action =
   | { type: "summaryBack" }
   | { type: "reset" };
 
-const toggle = (list: string[], id: string) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
+/** Keeps picks tidy: a count of 0 removes the entry. */
+const withPick = (picks: Picks, id: string, count: number): Picks => {
+  const next = { ...picks };
+  if (count > 0) next[id] = count;
+  else delete next[id];
+  return next;
+};
 
 function updatePerson(s: State, fn: (p: Person) => Person): State {
   return { ...s, people: s.people.map((p, i) => (i === s.personIdx ? fn(p) : p)) };
@@ -73,21 +80,21 @@ export function reducer(s: State, a: Action): State {
     case "itemsLoaded":
       return { ...initialState, step: "review", items: a.items, currency: a.currency };
     case "itemsConfirmed":
-      return { ...s, items: a.items, mine: [], mineSplits: {}, people: [], step: "mode" };
+      return { ...s, items: a.items, mine: {}, mineSplits: {}, people: [], step: "mode" };
     case "goto":
       return { ...s, step: a.step };
-    case "toggleMine":
-      return { ...s, mine: toggle(s.mine, a.id) };
+    case "setMinePick":
+      return { ...s, mine: withPick(s.mine, a.id, a.count) };
     case "cycleMineSplit":
       return {
         ...s,
-        mine: s.mine.includes(a.id) ? s.mine : [...s.mine, a.id],
+        mine: s.mine[a.id] ? s.mine : withPick(s.mine, a.id, 1),
         mineSplits: { ...s.mineSplits, [a.id]: nextSplit(s.mineSplits[a.id] ?? 1) },
       };
     case "cyclePersonSplit":
       return updatePerson(s, (p) => ({
         ...p,
-        selected: p.selected.includes(a.id) ? p.selected : [...p.selected, a.id],
+        picks: p.picks[a.id] ? p.picks : withPick(p.picks, a.id, 1),
         splits: { ...p.splits, [a.id]: nextSplit(p.splits[a.id] ?? 1) },
       }));
     case "setMyTip":
@@ -99,7 +106,7 @@ export function reducer(s: State, a: Action): State {
         people: Array.from({ length: a.count }, (_, i) => ({
           id: `p${i}`,
           name: s.people[i]?.name ?? "",
-          selected: s.people[i]?.selected ?? [],
+          picks: s.people[i]?.picks ?? {},
           splits: s.people[i]?.splits ?? {},
           tipPct: s.people[i]?.tipPct ?? DEFAULT_TIP,
         })),
@@ -109,8 +116,8 @@ export function reducer(s: State, a: Action): State {
       };
     case "setName":
       return updatePerson(s, (p) => ({ ...p, name: a.name }));
-    case "togglePerson":
-      return updatePerson(s, (p) => ({ ...p, selected: toggle(p.selected, a.id) }));
+    case "setPersonPick":
+      return updatePerson(s, (p) => ({ ...p, picks: withPick(p.picks, a.id, a.count) }));
     case "setPersonTip":
       return updatePerson(s, (p) => ({ ...p, tipPct: a.pct }));
     case "setSharedTip":

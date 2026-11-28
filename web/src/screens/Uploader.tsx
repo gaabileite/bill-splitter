@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { expandItems, type Item } from "../lib/split";
+import { toItems, type Item } from "../lib/split";
 import { prepareImage } from "../lib/image";
 import { Button, Card } from "../ui";
 
@@ -43,7 +43,7 @@ export function Uploader({ onDone }: { onDone: (items: Item[], currency: string)
       if (!res.ok) throw new Error(data.error || "hmm, we couldn't read that one. try a clearer photo?");
       const bill = data as ApiBill;
       onDone(
-        expandItems(bill.items.map((i) => ({ name: i.name, quantity: i.quantity, lineTotalCents: Math.round(i.lineTotal * 100) }))),
+        toItems(bill.items.map((i) => ({ name: i.name, quantity: i.quantity, lineTotalCents: Math.round(i.lineTotal * 100) }))),
         bill.currency,
       );
     } catch (e) {

@@ -1,7 +1,10 @@
 export interface Item {
   id: string;
   name: string;
+  /** Price of ONE unit, in cents. */
   priceCents: number;
+  /** How many units are on the bill (e.g. 2 for "2x latte"). */
+  quantity: number;
 }
 
 export interface RawItem {
@@ -19,36 +22,38 @@ export function splitEvenly(total: number, parts: number): number[] {
   return Array.from({ length: parts }, (_, i) => base + (i < rem ? 1 : 0));
 }
 
-/** Expands "2x Beer" lines into separate checkable rows whose prices sum to the line total. */
-export function expandItems(raw: RawItem[]): Item[] {
-  const out: Item[] = [];
-  raw.forEach((r, i) => {
-    const qty = Math.max(1, Math.floor(r.quantity) || 1);
-    const prices = splitEvenly(r.lineTotalCents, qty);
-    prices.forEach((priceCents, j) => {
-      out.push({
-        id: `i${i}-${j}`,
-        name: qty > 1 ? `${r.name} (${j + 1}/${qty})` : r.name,
-        priceCents,
-      });
-    });
+/** One item per bill line: "2x Latte 9.00" becomes quantity 2 at 4.50 each. */
+export function toItems(raw: RawItem[]): Item[] {
+  return raw.map((r, i) => {
+    const quantity = Math.max(1, Math.floor(r.quantity) || 1);
+    return { id: `i${i}`, name: r.name, quantity, priceCents: Math.round(r.lineTotalCents / quantity) };
   });
-  return out;
 }
+
+export const lineTotal = (item: Item) => item.priceCents * item.quantity;
 
 export const MAX_SPLIT = 10;
 
 /** Next value when tapping the split button: 1 -> 2 -> ... -> MAX_SPLIT -> 1. */
 export const nextSplit = (n: number) => (n >= MAX_SPLIT ? 1 : n + 1);
 
-/** One person's share of an item split between `people` people. Rounds up so the bill is always covered. */
-export function shareOf(item: Item, people = 1): number {
-  return splitEvenly(item.priceCents, Math.max(1, Math.floor(people)))[0] ?? 0;
+/** units consumed per item id; missing means 0 */
+export type Picks = Record<string, number>;
+/** personId -> (itemId -> number of people sharing what they had). Missing means 1. */
+export type SplitCounts = Record<string, Record<string, number>>;
+export type PersonPicks = Record<string, Picks>;
+
+/**
+ * What one person pays for an item: `units` of it, shared with `people` people.
+ * Rounds up so the bill is always covered.
+ */
+export function costOf(item: Item, units: number, people = 1): number {
+  const u = Math.max(0, Math.min(item.quantity, Math.floor(units) || 0));
+  return splitEvenly(item.priceCents * u, Math.max(1, Math.floor(people)))[0] ?? 0;
 }
 
-export function subtotalOf(items: Item[], selectedIds: Iterable<string>, splits: Record<string, number> = {}): number {
-  const sel = new Set(selectedIds);
-  return items.reduce((sum, it) => (sel.has(it.id) ? sum + shareOf(it, splits[it.id] ?? 1) : sum), 0);
+export function subtotalOf(items: Item[], picks: Picks, splits: Record<string, number> = {}): number {
+  return items.reduce((sum, it) => sum + costOf(it, picks[it.id] ?? 0, splits[it.id] ?? 1), 0);
 }
 
 export function tipCents(subtotalCents: number, pct: number): number {
@@ -60,18 +65,14 @@ export function withTip(subtotalCents: number, pct: number): number {
   return subtotalCents + tipCents(subtotalCents, pct);
 }
 
-export type Selections = Record<string, string[]>;
-/** personId -> (itemId -> number of people sharing it). Missing means 1. */
-export type SplitCounts = Record<string, Record<string, number>>;
-
-/** Per-person subtotals: each person pays their own share (price / people sharing) of the items they ticked. */
+/** Per-person subtotals: each person pays for the units they had, divided by the people sharing them. */
 export function personSubtotals(
   items: Item[],
   personIds: string[],
-  selections: Selections,
+  picks: PersonPicks,
   splits: SplitCounts = {},
 ): Record<string, number> {
-  return Object.fromEntries(personIds.map((p) => [p, subtotalOf(items, selections[p] ?? [], splits[p] ?? {})]));
+  return Object.fromEntries(personIds.map((p) => [p, subtotalOf(items, picks[p] ?? {}, splits[p] ?? {})]));
 }
 
 export interface CoverageIssue {
@@ -80,19 +81,21 @@ export interface CoverageIssue {
   covered: number;
 }
 
-/** Items whose claimed shares don't add up to exactly 100%: nobody picked, partly covered, or over-claimed. */
+/** Items whose claimed units don't add up to exactly 100%: nobody had it, partly covered, or over-claimed. */
 export function coverageIssues(
   items: Item[],
   personIds: string[],
-  selections: Selections,
+  picks: PersonPicks,
   splits: SplitCounts = {},
 ): CoverageIssue[] {
   const issues: CoverageIssue[] = [];
   for (const item of items) {
-    let covered = 0;
+    let units = 0;
     for (const p of personIds) {
-      if (selections[p]?.includes(item.id)) covered += 1 / Math.max(1, splits[p]?.[item.id] ?? 1);
+      const k = Math.min(item.quantity, picks[p]?.[item.id] ?? 0);
+      if (k > 0) units += k / Math.max(1, splits[p]?.[item.id] ?? 1);
     }
+    const covered = units / item.quantity;
     if (Math.abs(covered - 1) > 1e-9) issues.push({ item, covered });
   }
   return issues;

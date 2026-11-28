@@ -20,20 +20,20 @@ export function SummaryScreen({
   const { items, people, currency, sameTip, sharedTipPct } = state;
   const [copied, setCopied] = useState(false);
   const ids = people.map((p) => p.id);
-  const selections = Object.fromEntries(people.map((p) => [p.id, p.selected]));
+  const picks = Object.fromEntries(people.map((p) => [p.id, p.picks]));
   const splits = Object.fromEntries(people.map((p) => [p.id, p.splits]));
-  const subtotals = personSubtotals(items, ids, selections, splits);
+  const subtotals = personSubtotals(items, ids, picks, splits);
   const rows = people.map((p, i) => {
     const sub = subtotals[p.id];
     const pct = sameTip ? sharedTipPct : p.tipPct;
     return { id: p.id, name: p.name.trim() || `Person ${i + 1}`, amount: sub + tipCents(sub, pct), pct };
   });
   const grand = rows.reduce((s, r) => s + r.amount, 0);
-  const issues = coverageIssues(items, ids, selections, splits);
+  const issues = coverageIssues(items, ids, picks, splits);
   const nobody = issues.filter((x) => x.covered === 0).map((x) => x.item);
   const partial = issues.filter((x) => x.covered > 0 && x.covered < 1);
   const over = issues.filter((x) => x.covered > 1);
-  const leftCents = issues.filter((x) => x.covered < 1).reduce((s, x) => s + Math.round(x.item.priceCents * (1 - x.covered)), 0);
+  const leftCents = issues.filter((x) => x.covered < 1).reduce((s, x) => s + Math.round(x.item.priceCents * x.item.quantity * (1 - x.covered)), 0);
   const money = (c: number) => formatMoney(c, currency);
 
   async function copy() {
