@@ -1,5 +1,6 @@
 import { useReducer } from "react";
 import { initialState, reducer } from "./state/billReducer";
+import { LandingScreen } from "./screens/LandingScreen";
 import { ChecklistScreen } from "./screens/ChecklistScreen";
 import { ModeScreen } from "./screens/ModeScreen";
 import { NameScreen } from "./screens/NameScreen";
@@ -12,8 +13,10 @@ export default function App() {
   const [s, dispatch] = useReducer(reducer, initialState);
 
   switch (s.step) {
+    case "landing":
+      return <LandingScreen onStart={() => dispatch({ type: "goto", step: "upload" })} />;
     case "upload":
-      return <UploadScreen onDone={(items, currency) => dispatch({ type: "itemsLoaded", items, currency })} />;
+      return <UploadScreen onBack={() => dispatch({ type: "goto", step: "landing" })} onDone={(items, currency) => dispatch({ type: "itemsLoaded", items, currency })} />;
     case "review":
       return (
         <ReviewItemsScreen
@@ -33,8 +36,8 @@ export default function App() {
     case "single":
       return (
         <ChecklistScreen
-          title="My Bill"
-          subtitle="Tick the items you had."
+          title="your share"
+          subtitle="tick everything you had. your total updates as you go."
           items={s.items}
           selected={s.mine}
           currency={s.currency}
@@ -42,7 +45,7 @@ export default function App() {
           tip={{ pct: s.myTipPct, onChange: (pct) => dispatch({ type: "setMyTip", pct }) }}
           onBack={() => dispatch({ type: "goto", step: "mode" })}
           onNext={() => dispatch({ type: "reset" })}
-          nextLabel="Done"
+          nextLabel="all done"
         />
       );
     case "groupSetup":
@@ -73,7 +76,7 @@ export default function App() {
         <ChecklistScreen
           key={p.id}
           title={p.name.trim() || `Person ${s.personIdx + 1}`}
-          subtitle={`Person ${s.personIdx + 1} of ${s.people.length}. Tick what they had.`}
+          subtitle={`person ${s.personIdx + 1} of ${s.people.length} · tick what ${p.name.trim() || "they"} had.`}
           items={s.items}
           selected={p.selected}
           currency={s.currency}
@@ -81,7 +84,7 @@ export default function App() {
           tip={s.sameTip ? undefined : { pct: p.tipPct, onChange: (pct) => dispatch({ type: "setPersonTip", pct }) }}
           onBack={() => dispatch({ type: "personBack" })}
           onNext={() => dispatch({ type: "personDone" })}
-          nextLabel={last ? "Finish" : "Next Person"}
+          nextLabel={last ? "see who owes what" : "next person"}
         />
       );
     }
