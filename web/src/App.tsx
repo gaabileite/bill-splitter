@@ -78,10 +78,8 @@ export default function App() {
           subtitle={`person ${s.personIdx + 1} of ${s.people.length} · tick what ${p.name.trim() || "they"} had.`}
           items={s.items}
           picks={p.picks}
-          splits={p.splits}
           currency={s.currency}
           onPick={(id, count) => dispatch({ type: "setPersonPick", id, count })}
-          onCycleSplit={(id) => dispatch({ type: "cyclePersonSplit", id })}
           tip={s.sameTip ? undefined : { pct: p.tipPct, onChange: (pct) => dispatch({ type: "setPersonTip", pct }) }}
           onBack={() => dispatch({ type: "personBack" })}
           onNext={() => dispatch({ type: "personDone" })}

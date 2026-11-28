@@ -10,13 +10,13 @@ interface Props {
   items: Item[];
   /** itemId -> units this person had */
   picks: Picks;
-  /** itemId -> number of people sharing what they had (missing = 1) */
-  splits: Record<string, number>;
+  /** itemId -> number of people sharing what they had (missing = 1). Only used with onCycleSplit. */
+  splits?: Record<string, number>;
   currency: string;
   /** Set how many units of an item this person had (0 = none). */
   onPick: (id: string, count: number) => void;
-  /** Tap the split button: 1 -> 2 -> 3 ... */
-  onCycleSplit: (id: string) => void;
+  /** Tap the split button: 1 -> 2 -> 3 ... Omit at the table, where everyone who picks an item shares it. */
+  onCycleSplit?: (id: string) => void;
   /** When omitted, no tip is asked on this screen. */
   tip?: { pct: number; onChange: (p: number) => void };
   onBack: () => void;
@@ -24,7 +24,7 @@ interface Props {
   nextLabel: string;
 }
 
-export function ChecklistScreen({ title, subtitle, items, picks, splits, currency, onPick, onCycleSplit, tip, onBack, onNext, nextLabel }: Props) {
+export function ChecklistScreen({ title, subtitle, items, picks, splits = {}, currency, onPick, onCycleSplit, tip, onBack, onNext, nextLabel }: Props) {
   const subtotal = subtotalOf(items, picks, splits);
   const tipAmt = tip ? tipCents(subtotal, tip.pct) : 0;
   const total = subtotal + tipAmt;
@@ -50,7 +50,9 @@ export function ChecklistScreen({ title, subtitle, items, picks, splits, currenc
       }
     >
       <p className="body-sm muted hint">
-        got more than one of something? use + to count yours. sharing it? tap the number to say how many people split it.
+        {onCycleSplit
+          ? "got more than one of something? use + to count yours. sharing it? tap the number to say how many people split it."
+          : "got more than one of something? use + to count yours. if someone else picks the same item, you'll split it equally."}
       </p>
       <ul className="list" aria-label="Bill items">
         {items.map((it, i) => {
@@ -97,15 +99,17 @@ export function ChecklistScreen({ title, subtitle, items, picks, splits, currenc
                     <span className="itemrow__price h3 sp-num">{money(it.priceCents)}</span>
                   </label>
                 )}
-                <button
-                  type="button"
-                  className={`splitbtn${n > 1 ? " splitbtn--on" : ""}`}
-                  aria-label={`how many people split ${it.name}? now ${n}`}
-                  onClick={() => onCycleSplit(it.id)}
-                >
-                  <Icon name="users" size={14} />
-                  <span className="sp-num">{n}</span>
-                </button>
+                {onCycleSplit && (
+                  <button
+                    type="button"
+                    className={`splitbtn${n > 1 ? " splitbtn--on" : ""}`}
+                    aria-label={`how many people split ${it.name}? now ${n}`}
+                    onClick={() => onCycleSplit(it.id)}
+                  >
+                    <Icon name="users" size={14} />
+                    <span className="sp-num">{n}</span>
+                  </button>
+                )}
               </div>
             </li>
           );

@@ -9,7 +9,7 @@ Take or upload a photo of a restaurant bill, and the app reads the items and pri
 
 Got several of the same thing (2x latte)? It stays one row with a counter: tap + for each one you had.
 
-Sharing a plate? Tap the number on an item (1, 2, 3 …) to say how many people split it; everyone pays their part. The summary flags items nobody picked, items only partly covered, and items claimed more than once.
+Sharing a plate? In **the whole table** mode, everyone who picks the same item splits it equally (several units of one thing are shared in proportion to how many each person had). In **just me** mode, tap the number on an item (1, 2, 3 …) to say how many people split it. The summary flags items nobody picked or that are only partly covered.
 
 ## Stack
 

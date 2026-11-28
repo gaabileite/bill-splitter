@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { coverageIssues, costOf, lineTotal, nextSplit, personSubtotals, splitEvenly, subtotalOf, tipCents, toItems, withTip } from "./split";
+import { allocateProportionally, coverageIssues, costOf, lineTotal, nextSplit, personSubtotals, splitEvenly, subtotalOf, tipCents, toItems, withTip } from "./split";
 import { centsToInput, parsePriceToCents } from "./money";
 
 describe("splitEvenly", () => {
@@ -72,27 +72,57 @@ describe("sharing what you had between people", () => {
     expect(costOf(latte, 2, 2)).toBe(450); // two lattes shared by two people
     expect(costOf(nachos, 1, 0)).toBe(2000);
   });
-  it("charges each person only what they had", () => {
-    const picks = { a: { [nachos.id]: 1, [wings.id]: 1 }, b: { [nachos.id]: 1 }, c: { [nachos.id]: 1, [coke.id]: 1 } };
-    const splits = { a: { [nachos.id]: 4 }, b: { [nachos.id]: 4 }, c: { [nachos.id]: 4 } };
-    expect(personSubtotals(items, ["a", "b", "c"], picks, splits)).toEqual({ a: 500 + 1000, b: 500, c: 500 + 200 });
+});
+
+describe("sharing at the table", () => {
+  const items = toItems([
+    { name: "Nachos", quantity: 1, lineTotalCents: 2000 },
+    { name: "Coke", quantity: 1, lineTotalCents: 200 },
+    { name: "Wings", quantity: 1, lineTotalCents: 1000 },
+    { name: "Latte", quantity: 2, lineTotalCents: 900 }, // 4.50 each
+    { name: "Beer", quantity: 3, lineTotalCents: 2100 }, // 7.00 each
+  ]);
+  const [nachos, coke, wings, latte, beer] = items;
+  const sum = (o: Record<string, number>) => Object.values(o).reduce((a, b) => a + b, 0);
+
+  it("splits an item equally between everyone who picked it", () => {
+    const picks = { a: { [nachos.id]: 1 }, b: { [nachos.id]: 1 }, c: { [nachos.id]: 1 }, d: { [nachos.id]: 1 } };
+    expect(personSubtotals(items, ["a", "b", "c", "d"], picks)).toEqual({ a: 500, b: 500, c: 500, d: 500 });
   });
-  it("covers a multi-unit item when the units add up", () => {
-    const picks = { a: { [latte.id]: 1 }, b: { [latte.id]: 1 } };
-    expect(coverageIssues([latte], ["a", "b"], picks)).toEqual([]);
-    expect(personSubtotals([latte], ["a", "b"], picks)).toEqual({ a: 450, b: 450 });
+  it("keeps shares exact when the price does not divide evenly", () => {
+    const picks = { a: { [wings.id]: 1 }, b: { [wings.id]: 1 }, c: { [wings.id]: 1 } };
+    const out = personSubtotals(items, ["a", "b", "c"], picks);
+    expect(out).toEqual({ a: 334, b: 333, c: 333 });
+    expect(sum(out)).toBe(1000);
   });
-  it("flags partly covered, over-claimed and unpicked items", () => {
-    const picks = { a: { [nachos.id]: 1, [coke.id]: 1, [wings.id]: 1, [latte.id]: 1 }, b: { [nachos.id]: 1, [coke.id]: 1 } };
-    const splits = { a: { [nachos.id]: 3, [wings.id]: 2 }, b: { [nachos.id]: 3 } };
-    const byName = Object.fromEntries(coverageIssues(items, ["a", "b"], picks, splits).map((i) => [i.item.name, i.covered]));
-    expect(byName["Nachos"]).toBeCloseTo(2 / 3); // 2 of 3 shares claimed
-    expect(byName["Wings"]).toBeCloseTo(0.5); // half claimed
-    expect(byName["Coke"]).toBeCloseTo(2); // both paid for the whole coke
-    expect(byName["Latte"]).toBeCloseTo(0.5); // 1 of 2 lattes
+  it("lets people pick different things without sharing", () => {
+    const picks = { a: { [nachos.id]: 1, [coke.id]: 1 }, b: { [wings.id]: 1 }, c: {} };
+    expect(personSubtotals(items, ["a", "b", "c"], picks)).toEqual({ a: 2200, b: 1000, c: 0 });
   });
-  it("flags items nobody picked", () => {
-    expect(coverageIssues(items, ["a"], { a: { [coke.id]: 1, [latte.id]: 2 } }).map((i) => i.item.name)).toEqual(["Nachos", "Wings"]);
+  it("charges units separately when they fit on the bill", () => {
+    const picks = { a: { [latte.id]: 1 }, b: { [latte.id]: 1 }, c: { [beer.id]: 3 } };
+    expect(personSubtotals(items, ["a", "b", "c"], picks)).toEqual({ a: 450, b: 450, c: 2100 });
+  });
+  it("shares the whole line in proportion when people pick more units than exist", () => {
+    // 2 lattes: a had 2, b had 1 -> 3 claimed, so 9.00 is split 2:1
+    const out = personSubtotals(items, ["a", "b"], { a: { [latte.id]: 2 }, b: { [latte.id]: 1 } });
+    expect(out).toEqual({ a: 600, b: 300 });
+    // 3 beers claimed 1 + 1 + 2: 21.00 split 1:1:2
+    const beers = personSubtotals(items, ["a", "b", "c"], { a: { [beer.id]: 1 }, b: { [beer.id]: 1 }, c: { [beer.id]: 2 } });
+    expect(beers).toEqual({ a: 525, b: 525, c: 1050 });
+    expect(sum(beers)).toBe(2100);
+  });
+  it("only flags items nobody (or not enough people) picked", () => {
+    const picks = { a: { [nachos.id]: 1, [coke.id]: 1, [latte.id]: 1, [beer.id]: 2 }, b: { [nachos.id]: 1, [coke.id]: 1, [beer.id]: 1 } };
+    const byName = Object.fromEntries(coverageIssues(items, ["a", "b"], picks).map((i) => [i.item.name, i.covered]));
+    expect(Object.keys(byName).sort()).toEqual(["Latte", "Wings"]); // nachos and coke are shared, beer is exactly covered
+    expect(byName["Latte"]).toBeCloseTo(0.5);
+    expect(byName["Wings"]).toBe(0);
+  });
+  it("splits cents in proportion without losing any", () => {
+    expect(allocateProportionally(1000, [1, 1, 1])).toEqual([334, 333, 333]);
+    expect(allocateProportionally(101, [2, 1])).toEqual([67, 34]); // 67.33 and 33.67: the spare cent goes to the bigger remainder
+    expect(allocateProportionally(500, [0, 0])).toEqual([0, 0]);
   });
 });
 

@@ -42,7 +42,7 @@ export function LandingScreen({ onDone }: { onDone: (items: Item[], currency: st
       <section className="landing__features">
         <Card flat>
           <p className="h3">shared the nachos?</p>
-          <p className="body-sm muted">tap the number on an item to say how many people split it. everyone pays their part.</p>
+          <p className="body-sm muted">at the table, everyone who picks an item splits it equally. on your own? tap the number to say how many shared.</p>
         </Card>
         <Card flat>
           <p className="h3">tip your way</p>

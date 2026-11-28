@@ -7,8 +7,6 @@ export interface Person {
   name: string;
   /** itemId -> units this person had */
   picks: Picks;
-  /** itemId -> number of people who shared it (missing = 1) */
-  splits: Record<string, number>;
   tipPct: number;
 }
 
@@ -50,7 +48,6 @@ export type Action =
   | { type: "goto"; step: Step }
   | { type: "setMinePick"; id: string; count: number }
   | { type: "cycleMineSplit"; id: string }
-  | { type: "cyclePersonSplit"; id: string }
   | { type: "setMyTip"; pct: number }
   | { type: "startGroup"; count: number; sameTip: boolean }
   | { type: "setName"; name: string }
@@ -91,12 +88,6 @@ export function reducer(s: State, a: Action): State {
         mine: s.mine[a.id] ? s.mine : withPick(s.mine, a.id, 1),
         mineSplits: { ...s.mineSplits, [a.id]: nextSplit(s.mineSplits[a.id] ?? 1) },
       };
-    case "cyclePersonSplit":
-      return updatePerson(s, (p) => ({
-        ...p,
-        picks: p.picks[a.id] ? p.picks : withPick(p.picks, a.id, 1),
-        splits: { ...p.splits, [a.id]: nextSplit(p.splits[a.id] ?? 1) },
-      }));
     case "setMyTip":
       return { ...s, myTipPct: a.pct };
     case "startGroup":
@@ -107,7 +98,6 @@ export function reducer(s: State, a: Action): State {
           id: `p${i}`,
           name: s.people[i]?.name ?? "",
           picks: s.people[i]?.picks ?? {},
-          splits: s.people[i]?.splits ?? {},
           tipPct: s.people[i]?.tipPct ?? DEFAULT_TIP,
         })),
         personIdx: 0,

@@ -39,8 +39,6 @@ export const nextSplit = (n: number) => (n >= MAX_SPLIT ? 1 : n + 1);
 
 /** units consumed per item id; missing means 0 */
 export type Picks = Record<string, number>;
-/** personId -> (itemId -> number of people sharing what they had). Missing means 1. */
-export type SplitCounts = Record<string, Record<string, number>>;
 export type PersonPicks = Record<string, Picks>;
 
 /**
@@ -65,38 +63,59 @@ export function withTip(subtotalCents: number, pct: number): number {
   return subtotalCents + tipCents(subtotalCents, pct);
 }
 
-/** Per-person subtotals: each person pays for the units they had, divided by the people sharing them. */
-export function personSubtotals(
-  items: Item[],
-  personIds: string[],
-  picks: PersonPicks,
-  splits: SplitCounts = {},
-): Record<string, number> {
-  return Object.fromEntries(personIds.map((p) => [p, subtotalOf(items, picks[p] ?? {}, splits[p] ?? {})]));
+/** Splits `total` cents in proportion to `weights`, summing exactly (largest remainder; ties go to earlier entries). */
+export function allocateProportionally(total: number, weights: number[]): number[] {
+  const sum = weights.reduce((a, b) => a + b, 0);
+  if (sum <= 0) return weights.map(() => 0);
+  const exact = weights.map((w) => (total * w) / sum);
+  const out = exact.map(Math.floor);
+  let left = total - out.reduce((a, b) => a + b, 0);
+  exact
+    .map((x, idx) => ({ idx, frac: x - Math.floor(x) }))
+    .sort((a, b) => b.frac - a.frac || a.idx - b.idx)
+    .forEach(({ idx }) => {
+      if (left > 0 && weights[idx] > 0) {
+        out[idx] += 1;
+        left -= 1;
+      }
+    });
+  return out;
+}
+
+const unitsOf = (item: Item, picks: PersonPicks, personId: string) => Math.max(0, Math.min(item.quantity, Math.floor(picks[personId]?.[item.id] ?? 0)));
+
+/**
+ * Per-person subtotals at the table. Each person pays for the units they picked, but when people pick
+ * more units than the bill has (e.g. everyone ticks the same nachos), the whole line is shared between
+ * them in proportion to the units they picked.
+ */
+export function personSubtotals(items: Item[], personIds: string[], picks: PersonPicks): Record<string, number> {
+  const totals: Record<string, number> = Object.fromEntries(personIds.map((p) => [p, 0]));
+  for (const item of items) {
+    const claims = personIds.map((p) => unitsOf(item, picks, p));
+    const claimed = claims.reduce((a, b) => a + b, 0);
+    if (claimed === 0) continue;
+    if (claimed <= item.quantity) {
+      personIds.forEach((p, i) => (totals[p] += item.priceCents * claims[i]));
+    } else {
+      allocateProportionally(lineTotal(item), claims).forEach((cents, i) => (totals[personIds[i]] += cents));
+    }
+  }
+  return totals;
 }
 
 export interface CoverageIssue {
   item: Item;
-  /** Fraction of the item that people have claimed (1 = exactly covered). */
+  /** Fraction of the item that people have claimed (always below 1 here). */
   covered: number;
 }
 
-/** Items whose claimed units don't add up to exactly 100%: nobody had it, partly covered, or over-claimed. */
-export function coverageIssues(
-  items: Item[],
-  personIds: string[],
-  picks: PersonPicks,
-  splits: SplitCounts = {},
-): CoverageIssue[] {
+/** Items that nobody (or not enough people) picked. Picking an item more than once is fine: it gets shared. */
+export function coverageIssues(items: Item[], personIds: string[], picks: PersonPicks): CoverageIssue[] {
   const issues: CoverageIssue[] = [];
   for (const item of items) {
-    let units = 0;
-    for (const p of personIds) {
-      const k = Math.min(item.quantity, picks[p]?.[item.id] ?? 0);
-      if (k > 0) units += k / Math.max(1, splits[p]?.[item.id] ?? 1);
-    }
-    const covered = units / item.quantity;
-    if (Math.abs(covered - 1) > 1e-9) issues.push({ item, covered });
+    const claimed = personIds.reduce((sum, p) => sum + unitsOf(item, picks, p), 0);
+    if (claimed < item.quantity) issues.push({ item, covered: claimed / item.quantity });
   }
   return issues;
 }
