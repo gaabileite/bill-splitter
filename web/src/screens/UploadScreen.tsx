@@ -1,0 +1,94 @@
+import { useEffect, useRef, useState } from "react";
+import { expandItems, type Item } from "../lib/split";
+import { prepareImage } from "../lib/image";
+import { Button, Card } from "../ui";
+import { Screen } from "./Layout";
+
+interface ApiBill {
+  currency: string;
+  items: { name: string; quantity: number; lineTotal: number }[];
+}
+
+export function UploadScreen({ onDone }: { onDone: (items: Item[], currency: string) => void }) {
+  const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const cameraRef = useRef<HTMLInputElement>(null);
+  const galleryRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!file) return setPreview(null);
+    const url = URL.createObjectURL(file);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+
+  const pick = (f?: File) => {
+    if (f) {
+      setFile(f);
+      setError(null);
+    }
+  };
+
+  async function extract() {
+    if (!file) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const blob = await prepareImage(file);
+      const body = new FormData();
+      body.append("image", blob, "bill.jpg");
+      const res = await fetch("/api/extract", { method: "POST", body });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not read the bill.");
+      const bill = data as ApiBill;
+      onDone(
+        expandItems(bill.items.map((i) => ({ name: i.name, quantity: i.quantity, lineTotalCents: Math.round(i.lineTotal * 100) }))),
+        bill.currency,
+      );
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Something went wrong. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Screen title="Split a Bill" subtitle="Take a photo of the bill or upload one.">
+      <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden data-testid="camera-input" onChange={(e) => pick(e.target.files?.[0])} />
+      <input ref={galleryRef} type="file" accept="image/*" hidden data-testid="gallery-input" onChange={(e) => pick(e.target.files?.[0])} />
+
+      <Card className="upload__card">
+        {preview ? (
+          <img className="upload__preview" src={preview} alt="Selected bill" />
+        ) : (
+          <div className="upload__empty body muted">No photo yet</div>
+        )}
+      </Card>
+
+      <div className="row">
+        <Button variant="secondary" icon="camera" onClick={() => cameraRef.current?.click()} disabled={busy}>
+          Take Photo
+        </Button>
+        <Button variant="secondary" icon="image" onClick={() => galleryRef.current?.click()} disabled={busy}>
+          Upload
+        </Button>
+      </div>
+
+      {error && (
+        <div className="notice notice--danger" role="alert">
+          {error}
+        </div>
+      )}
+
+      <Button size="lg" variant="brand" disabled={!file || busy} onClick={extract}>
+        {busy ? "Reading Bill…" : error ? "Try Again" : "Read Bill"}
+      </Button>
+      {busy && <div className="sp-skeleton" style={{ height: 56 }} aria-hidden="true" />}
+      <Button variant="ghost" disabled={busy} onClick={() => onDone([], "USD")}>
+        Enter Items Manually
+      </Button>
+    </Screen>
+  );
+}
