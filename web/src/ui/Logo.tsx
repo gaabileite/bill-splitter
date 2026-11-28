@@ -1,7 +1,7 @@
 /** chipp mark: a tilted receipt with a lilac card behind it and three sparks. */
 export function ChippMark({ size = 40, inverse = false }: { size?: number; inverse?: boolean }) {
   const ink = inverse ? "#fff" : "var(--brand)";
-  const back = inverse ? "rgba(255,255,255,.0)" : "var(--brand-tint)";
+  const back = inverse ? "rgba(255,255,255,.18)" : "var(--brand-tint)";
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
       <g strokeLinecap="round" strokeLinejoin="round" strokeWidth="3.5">
@@ -12,7 +12,7 @@ export function ChippMark({ size = 40, inverse = false }: { size?: number; inver
             fill="#fff"
             stroke={ink}
           />
-          <path d="M25 27H38M25 34H33" stroke={ink} />
+          <path d="M25 27H38M25 34H33" stroke="var(--brand)" />
         </g>
       </g>
       <g stroke={ink} strokeWidth="3.2" strokeLinecap="round">

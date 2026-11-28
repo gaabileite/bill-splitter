@@ -7,21 +7,18 @@ import { NameScreen } from "./screens/NameScreen";
 import { ReviewItemsScreen } from "./screens/ReviewItemsScreen";
 import { SetupGroupScreen } from "./screens/SetupGroupScreen";
 import { SummaryScreen } from "./screens/SummaryScreen";
-import { UploadScreen } from "./screens/UploadScreen";
 
 export default function App() {
   const [s, dispatch] = useReducer(reducer, initialState);
 
   switch (s.step) {
     case "landing":
-      return <LandingScreen onStart={() => dispatch({ type: "goto", step: "upload" })} />;
-    case "upload":
-      return <UploadScreen onBack={() => dispatch({ type: "goto", step: "landing" })} onDone={(items, currency) => dispatch({ type: "itemsLoaded", items, currency })} />;
+      return <LandingScreen onDone={(items, currency) => dispatch({ type: "itemsLoaded", items, currency })} />;
     case "review":
       return (
         <ReviewItemsScreen
           items={s.items}
-          onBack={() => dispatch({ type: "goto", step: "upload" })}
+          onBack={() => dispatch({ type: "goto", step: "landing" })}
           onConfirm={(items) => dispatch({ type: "itemsConfirmed", items })}
         />
       );

@@ -2,14 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { expandItems, type Item } from "../lib/split";
 import { prepareImage } from "../lib/image";
 import { Button, Card } from "../ui";
-import { Screen } from "./Layout";
 
 interface ApiBill {
   currency: string;
   items: { name: string; quantity: number; lineTotal: number }[];
 }
 
-export function UploadScreen({ onDone, onBack }: { onDone: (items: Item[], currency: string) => void; onBack: () => void }) {
+export function Uploader({ onDone }: { onDone: (items: Item[], currency: string) => void }) {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -55,7 +54,9 @@ export function UploadScreen({ onDone, onBack }: { onDone: (items: Item[], curre
   }
 
   return (
-    <Screen title="add your receipt" subtitle="snap it or upload it. we'll do the reading." onBack={onBack}>
+    <section className="uploader" aria-labelledby="uploader-title">
+      <h2 id="uploader-title" className="h1">add your receipt</h2>
+      <p className="body-sm muted">snap it or upload it. we'll do the reading.</p>
       <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden data-testid="camera-input" onChange={(e) => pick(e.target.files?.[0])} />
       <input ref={galleryRef} type="file" accept="image/*" hidden data-testid="gallery-input" onChange={(e) => pick(e.target.files?.[0])} />
 
@@ -90,6 +91,6 @@ export function UploadScreen({ onDone, onBack }: { onDone: (items: Item[], curre
       <Button variant="ghost" disabled={busy} onClick={() => onDone([], "USD")}>
         type it in instead
       </Button>
-    </Screen>
+    </section>
   );
 }

@@ -1,6 +1,6 @@
 import type { Item } from "../lib/split";
 
-export type Step = "landing" | "upload" | "review" | "mode" | "single" | "groupSetup" | "person" | "summary";
+export type Step = "landing" | "review" | "mode" | "single" | "groupSetup" | "person" | "summary";
 
 export interface Person {
   id: string;
@@ -110,6 +110,6 @@ export function reducer(s: State, a: Action): State {
     case "summaryBack":
       return { ...s, step: "person", personIdx: s.people.length - 1, personPhase: "items" };
     case "reset":
-      return { ...initialState, step: "upload" };
+      return initialState;
   }
 }

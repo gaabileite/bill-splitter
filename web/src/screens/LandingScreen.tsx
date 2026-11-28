@@ -1,5 +1,7 @@
+import type { Item } from "../lib/split";
 import { Button, Card, Chip } from "../ui";
 import { ChippLogo, ChippMark } from "../ui/Logo";
+import { Uploader } from "./Uploader";
 
 const STEPS = [
   { n: "1", title: "snap it", text: "take a pic of the receipt or upload one from your gallery." },
@@ -7,7 +9,7 @@ const STEPS = [
   { n: "3", title: "settle up", text: "tips, shared plates, everyone's share. all sorted, no math." },
 ];
 
-export function LandingScreen({ onStart }: { onStart: () => void }) {
+export function LandingScreen({ onDone }: { onDone: (items: Item[], currency: string) => void }) {
   return (
     <main className="screen landing">
       <header className="landing__top">
@@ -27,15 +29,14 @@ export function LandingScreen({ onStart }: { onStart: () => void }) {
           snap a photo of the receipt and chipp does the reading. tick what you had, add a tip, and see exactly what everyone owes. no spreadsheets, no
           awkward maths, no sign-up.
         </p>
-        <Button size="lg" variant="brand" icon="camera" onClick={onStart}>
-          add your receipt
-        </Button>
         <div className="chips landing__chips">
           <Chip tone="brand">free</Chip>
           <Chip tone="success">no sign-up</Chip>
           <Chip>works on your phone</Chip>
         </div>
       </section>
+
+      <Uploader onDone={onDone} />
 
       <section className="landing__steps" aria-label="how it works">
         <h2 className="h2">how it works</h2>
@@ -55,7 +56,7 @@ export function LandingScreen({ onStart }: { onStart: () => void }) {
 
       <footer className="landing__cta">
         <p className="h2">ready when you are.</p>
-        <Button size="lg" variant="primary" icon="arrow" onClick={onStart}>
+        <Button size="lg" variant="primary" icon="arrow" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
           let's split it
         </Button>
         <p className="caption muted">made for dinners, trips and group chats.</p>
