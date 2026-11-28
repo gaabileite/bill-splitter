@@ -1,7 +1,8 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 
-export const MODEL = "claude-sonnet-5-5";
+/** Defaults to Haiku (fast and cheap). Set CLAUDE_MODEL in .env to try another model. */
+export const MODEL = process.env.CLAUDE_MODEL || "claude-haiku-5-5";
 
 const BillSchema = z.object({
   currency: z.string().min(3).max(3).default("USD"),
