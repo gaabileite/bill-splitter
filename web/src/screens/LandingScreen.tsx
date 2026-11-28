@@ -1,6 +1,6 @@
 import type { Item } from "../lib/split";
 import { Card, Chip, Icon } from "../ui";
-import { ChippLogo, ChippMark } from "../ui/Logo";
+import { ChippLogo } from "../ui/Logo";
 import { Uploader } from "./Uploader";
 
 const STEPS = ["snap it", "tick it", "settle it"];
@@ -13,9 +13,6 @@ export function LandingScreen({ onDone }: { onDone: (items: Item[], currency: st
       </header>
 
       <section className="landing__hero sp-enter">
-        <div className="landing__badge" aria-hidden="true">
-          <ChippMark size={72} inverse />
-        </div>
         <h1 className="landing__title">
           split the bill,
           <br />
