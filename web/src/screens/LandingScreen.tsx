@@ -1,13 +1,9 @@
 import type { Item } from "../lib/split";
-import { Button, Card, Chip } from "../ui";
+import { Button, Card, Chip, Icon } from "../ui";
 import { ChippLogo, ChippMark } from "../ui/Logo";
 import { Uploader } from "./Uploader";
 
-const STEPS = [
-  { n: "1", title: "snap it", text: "take a pic of the receipt or upload one from your gallery." },
-  { n: "2", title: "tick it", text: "chipp reads every item. you just tick what you had." },
-  { n: "3", title: "settle up", text: "tips, shared plates, everyone's share. all sorted, no math." },
-];
+const STEPS = ["snap it", "tick it", "settle it"];
 
 export function LandingScreen({ onDone }: { onDone: (items: Item[], currency: string) => void }) {
   return (
@@ -38,10 +34,15 @@ export function LandingScreen({ onDone }: { onDone: (items: Item[], currency: st
 
       <Uploader onDone={onDone} />
 
-      <section className="landing__steps" aria-label="how it works">
-        <h2 className="h2">how it works</h2>
-        <StepList />
-      </section>
+      <ol className="steps" aria-label="how it works">
+        {STEPS.map((label, i) => (
+          <li key={label} className="steps__item sp-enter" style={{ ["--i" as string]: i + 2 }}>
+            <span className="steps__n sp-num">{i + 1}</span>
+            <span className="h3">{label}</span>
+            {i < STEPS.length - 1 && <Icon name="arrow" size={16} />}
+          </li>
+        ))}
+      </ol>
 
       <section className="landing__features">
         <Card flat>
@@ -65,20 +66,3 @@ export function LandingScreen({ onDone }: { onDone: (items: Item[], currency: st
   );
 }
 
-function StepList() {
-  return (
-    <ol className="steps">
-      {STEPS.map((s, i) => (
-        <li key={s.n} className="sp-enter" style={{ ["--i" as string]: i + 2 }}>
-          <Card className="step">
-            <span className="step__n sp-num">{s.n}</span>
-            <div>
-              <p className="h3">{s.title}</p>
-              <p className="body-sm muted">{s.text}</p>
-            </div>
-          </Card>
-        </li>
-      ))}
-    </ol>
-  );
-}
