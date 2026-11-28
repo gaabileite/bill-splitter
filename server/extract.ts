@@ -1,33 +1,9 @@
-import Anthropic from "@anthropic-ai/sdk";
-import { z } from "zod";
+import { extractWithClaude } from "./providers/claude";
+import { extractWithGemini } from "./providers/gemini";
+import { ExtractError, type ExtractedBill, type MediaType } from "./shared";
 
-/** Defaults to Haiku (fast and cheap). Set CLAUDE_MODEL in .env to try another model. */
-export const MODEL = process.env.CLAUDE_MODEL || "claude-haiku-5-5";
-
-const BillSchema = z.object({
-  currency: z.string().min(3).max(3).default("USD"),
-  items: z
-    .array(
-      z.object({
-        name: z.string().min(1),
-        quantity: z.number().int().min(1).default(1),
-        /** Total price of the whole line, in the bill's currency (e.g. 12.5). */
-        lineTotal: z.number().min(0),
-      }),
-    )
-    .min(1),
-});
-
-export type ExtractedBill = z.infer<typeof BillSchema>;
-
-const PROMPT = `You read photos of restaurant bills and receipts.
-Extract every ordered line item and return ONLY a JSON object, with no prose and no code fences:
-{"currency":"<ISO 4217 code, guess from symbols/language, default USD>","items":[{"name":"<item name as printed>","quantity":<integer>,"lineTotal":<number>}]}
-Rules:
-- lineTotal is the total for that whole line (quantity x unit price), as a plain number with a dot decimal separator.
-- Do NOT include subtotal, total, tax, VAT, service charge, tip, discounts, payment or change lines.
-- If a quantity is not shown, use 1. Keep item names in the original language.
-- If the image is not a bill or is unreadable, return {"currency":"USD","items":[]}.`;
+export { ALLOWED_TYPES, ExtractError, parseBillJson } from "./shared";
+export type { ExtractedBill, MediaType } from "./shared";
 
 export const MOCK_BILL: ExtractedBill = {
   currency: "USD",
@@ -40,44 +16,33 @@ export const MOCK_BILL: ExtractedBill = {
   ],
 };
 
-export class ExtractError extends Error {}
+export type Provider = "gemini" | "claude";
 
-type MediaType = "image/jpeg" | "image/png" | "image/webp" | "image/gif";
-export const ALLOWED_TYPES: MediaType[] = ["image/jpeg", "image/png", "image/webp", "image/gif"];
-
-export function parseBillJson(text: string): ExtractedBill {
-  const start = text.indexOf("{");
-  const end = text.lastIndexOf("}");
-  if (start === -1 || end <= start) throw new ExtractError("No JSON found in model response");
-  let json: unknown;
-  try {
-    json = JSON.parse(text.slice(start, end + 1));
-  } catch {
-    throw new ExtractError("Model returned invalid JSON");
-  }
-  const parsed = BillSchema.safeParse(json);
-  if (!parsed.success) throw new ExtractError("we couldn't spot any items on that receipt. try a clearer photo?");
-  return parsed.data;
+/**
+ * EXTRACT_PROVIDER forces a provider. Otherwise the first key found wins:
+ * GEMINI_API_KEY (free tier available), then ANTHROPIC_API_KEY.
+ */
+export function pickProvider(env: NodeJS.ProcessEnv = process.env): Provider | null {
+  const forced = env.EXTRACT_PROVIDER?.trim().toLowerCase();
+  if (forced === "gemini" || forced === "claude") return forced;
+  if (forced) throw new Error(`Unknown EXTRACT_PROVIDER "${forced}" (use "gemini" or "claude")`);
+  if (env.GEMINI_API_KEY) return "gemini";
+  if (env.ANTHROPIC_API_KEY) return "claude";
+  return null;
 }
 
 export async function extractBill(image: Buffer, mediaType: MediaType): Promise<ExtractedBill> {
-  if (process.env.MOCK_EXTRACT) return MOCK_BILL;
-  if (!process.env.ANTHROPIC_API_KEY) throw new ExtractError("Server is missing ANTHROPIC_API_KEY");
+  const env = process.env;
+  if (env.MOCK_EXTRACT) return MOCK_BILL;
 
-  const client = new Anthropic();
-  const res = await client.messages.create({
-    model: MODEL,
-    max_tokens: 2000,
-    messages: [
-      {
-        role: "user",
-        content: [
-          { type: "image", source: { type: "base64", media_type: mediaType, data: image.toString("base64") } },
-          { type: "text", text: PROMPT },
-        ],
-      },
-    ],
-  });
-  const text = res.content.map((b) => (b.type === "text" ? b.text : "")).join("");
-  return parseBillJson(text);
+  const provider = pickProvider(env);
+  if (provider === "gemini") {
+    if (!env.GEMINI_API_KEY) throw new ExtractError("the server has no gemini key yet. add GEMINI_API_KEY to .env and restart.");
+    return extractWithGemini(image, mediaType, { apiKey: env.GEMINI_API_KEY, model: env.GEMINI_MODEL, baseUrl: env.GEMINI_API_BASE });
+  }
+  if (provider === "claude") {
+    if (!env.ANTHROPIC_API_KEY) throw new ExtractError("the server has no claude key yet. add ANTHROPIC_API_KEY to .env and restart.");
+    return extractWithClaude(image, mediaType, env.ANTHROPIC_API_KEY, env.CLAUDE_MODEL);
+  }
+  throw new ExtractError("the server has no api key yet. add GEMINI_API_KEY to .env and restart.");
 }

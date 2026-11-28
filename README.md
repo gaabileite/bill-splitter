@@ -11,15 +11,24 @@ Sharing a plate? Tap the number on an item (1, 2, 3 …) to say how many people 
 
 ## Stack
 
-React + Vite + TypeScript (mobile-first, styled with the Subpilot design system tokens), and a small Express server that sends the photo to the Claude vision API so the API key stays off the client.
+React + Vite + TypeScript (mobile-first, styled with the Subpilot design system tokens), and a small Express server that sends the photo to a vision model (Gemini or Claude) so the API key stays off the client.
 
 ## Setup
 
 ```bash
 npm install
-cp .env.example .env   # add ANTHROPIC_API_KEY
+cp .env.example .env   # add GEMINI_API_KEY (free tier) or ANTHROPIC_API_KEY
 npm run dev            # web on :5173, API on :8787
 ```
+
+### Reading receipts: pick a provider
+
+| Provider | Key | Default model | Notes |
+| --- | --- | --- | --- |
+| Gemini | `GEMINI_API_KEY` (from [Google AI Studio](https://aistudio.google.com/apikey)) | `gemini-3-flash-preview` | Has a free tier; rate limited. Check Google's current limits and data terms. |
+| Claude | `ANTHROPIC_API_KEY` | `claude-haiku-5-5` | Paid; needs credit in the Anthropic console. |
+
+If both keys are set, Gemini is used. Force one with `EXTRACT_PROVIDER=gemini|claude`, and change models with `GEMINI_MODEL` / `CLAUDE_MODEL`. Preview model names change over time: if you see a model-not-found error in the server log, set `GEMINI_MODEL` to a current one.
 
 No API key yet? `npm run dev:mock` returns a canned bill so you can try the whole flow.
 
@@ -39,4 +48,4 @@ No API key yet? `npm run dev:mock` returns a canned bill so you can try the whol
 - `web/src/state/billReducer.ts`: the whole flow as one reducer
 - `web/src/screens/`: one file per screen
 - `web/src/design/`: Subpilot tokens and component CSS; `web/src/ui/`: typed React wrappers
-- `server/extract.ts`: Claude vision call and response validation
+- `server/extract.ts`: picks the provider; `server/providers/`: Gemini and Claude calls; `server/shared.ts`: prompt and response validation
