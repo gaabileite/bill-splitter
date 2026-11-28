@@ -1,0 +1,166 @@
+/* Subpilot — generated from tokens.json */
+:root, [data-theme="light"] {
+  --bg: #f4f4f1; /* Fundo da tela (canvas atrás dos cards). Texto `ink` e `ink-muted` sobre ele. */
+  --surface: #ffffff; /* Cards, linhas de lista, barra de abas. Texto `ink` e `ink-muted` sobre ele. */
+  --surface-inset: #ecece7; /* Fundo de chips neutros, trilho do SegmentedControl, miolo de campos. Texto `ink` sobre ele. */
+  --border: #e4e4de; /* Divisores decorativos e contorno de cards (não carrega significado sozinho). */
+  --border-strong: #80838a; /* Contorno de controles e foco secundário; 3:1 sobre `surface` e `bg`. */
+  --ink: #0e0e12; /* Texto principal e números grandes sobre `bg`, `surface` e `surface-inset`. */
+  --ink-muted: #62666d; /* Rótulos, legendas e datas sobre `bg` e `surface` (≥4.5:1). */
+  --action: #0e0e12; /* Preenchimento do botão primário e da aba ativa. Texto `on-action` sobre ele. */
+  --on-action: #ffffff; /* Texto e ícone sobre `action`. */
+  --brand: #1f3fff; /* Azul-cobalto da marca: links, foco, destaque de dados. Texto `on-brand` sobre ele. */
+  --on-brand: #ffffff; /* Texto e ícone sobre `brand`. */
+  --brand-tint: #e6eaff; /* Fundo suave de destaque (AIInsight, chip brand). Texto `brand-ink` sobre ele. */
+  --brand-ink: #1a33cc; /* Texto de destaque sobre `brand-tint` (≥7:1). */
+  --accent-yellow: #f5c842; /* Cor de categoria/gráfico (segmento amarelo da rosca). Use texto `ink`/`bg` escuro por cima, nunca branco. */
+  --accent-teal: #3cc8a8; /* Cor de categoria/gráfico (segmento verde-água). Só preenchimento gráfico, nunca texto. */
+  --accent-lime: #c6e234; /* Acento de energia da cena (faixa lima do shot): brilho, destaques raros. Nunca texto sobre claro. */
+  --success: #0f7b64; /* Texto/ícone de sucesso (ativo, economia) sobre `surface` e `success-tint`. */
+  --success-tint: #ddf5ee; /* Fundo de chip de sucesso. */
+  --warning: #7a5200; /* Texto de aviso (vence em breve) sobre `warning-tint` e `surface`. */
+  --warning-tint: #fff1c2; /* Fundo de chip de aviso. */
+  --danger: #b8232d; /* Texto/ícone de erro ou cobrança atrasada sobre `surface` e `danger-tint`. */
+  --danger-tint: #fde4e5; /* Fundo de chip de erro. */
+  --chart-1: var(--accent-yellow); /* Série 1 de gráficos (maior categoria). */
+  --chart-2: var(--accent-teal); /* Série 2 de gráficos. */
+  --chart-3: var(--brand); /* Série 3 de gráficos. */
+  --chart-4: #c3c5cc; /* Série 4 / “Outros”; sempre acompanhada de rótulo com valor. */
+  --shadow-card: 0 1px 2px rgba(14,14,18,0.04), 0 8px 24px rgba(14,14,18,0.06); /* Cards sobre `bg`. */
+  --shadow-float: 0 2px 4px rgba(14,14,18,0.06), 0 16px 40px rgba(14,14,18,0.14); /* Barra de abas flutuante, menus. */
+}
+[data-theme="dark"] {
+  --bg: #0b0b10;
+  --surface: #16161d;
+  --surface-inset: #23232d;
+  --border: #2c2c38;
+  --border-strong: #7a7d8a;
+  --ink: #f5f5f0;
+  --ink-muted: #a3a6b0;
+  --action: #f5f5f0;
+  --on-action: #0b0b10;
+  --brand: #6c84ff;
+  --on-brand: #0b0b10;
+  --brand-tint: #1e2552;
+  --brand-ink: #b7c3ff;
+  --accent-yellow: #f5c842;
+  --accent-teal: #3cc8a8;
+  --accent-lime: #c6e234;
+  --success: #4fd1b0;
+  --success-tint: #123a31;
+  --warning: #f5c842;
+  --warning-tint: #3d3210;
+  --danger: #ff7a82;
+  --danger-tint: #40181b;
+  --chart-1: var(--accent-yellow);
+  --chart-2: var(--accent-teal);
+  --chart-3: var(--brand);
+  --chart-4: #4a4d5a;
+  --shadow-card: 0 1px 2px rgba(0,0,0,0.4), 0 8px 24px rgba(0,0,0,0.5);
+  --shadow-float: 0 2px 4px rgba(0,0,0,0.5), 0 16px 40px rgba(0,0,0,0.7);
+}
+:root {
+  --space-1: 4px; /* Respiro mínimo entre ícone e texto. */
+  --space-2: 8px; /* Gap de chips e botões. */
+  --space-3: 12px; /* Gap interno de linhas de lista. */
+  --space-4: 16px; /* Padding horizontal de tela e de linhas. */
+  --space-5: 20px; /* Padding de card. */
+  --space-6: 24px; /* Espaço entre seções. */
+  --space-8: 32px; /* Separação entre blocos grandes. */
+  --space-10: 40px; /* Respiro de cabeçalho de tela. */
+  --radius-sm: 10px; /* Ícone-tile pequeno, campos. */
+  --radius-md: 16px; /* Logo-tile de assinatura, cards internos. */
+  --radius-lg: 24px; /* Cards principais. */
+  --radius-xl: 32px; /* Cards de herói (BalanceCard), folhas. */
+  --radius-pill: 999px; /* Botões, chips, barra de abas, controle segmentado. */
+  --dur-instant: 100ms; /* Troca de cor em hover/pressed. */
+  --dur-fast: 180ms; /* Press (scale), chips, ícones. */
+  --dur-base: 280ms; /* Indicador do controle segmentado e da aba. */
+  --dur-slow: 480ms; /* Entrada de listas (fade-up) e cards. */
+  --dur-draw: 900ms; /* Desenho dos segmentos da rosca. */
+  --dur-count: 1200ms; /* Contagem do valor total. */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1); /* Entradas: começa rápido e assenta suave. */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1); /* Trocas de estado e cor. */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* Press e indicador com leve overshoot. */
+  --font-sans: "Plus Jakarta Sans", "Helvetica Neue", Arial, sans-serif;
+  --text-display-xl: 800 44px/48px var(--font-sans); /* Valor total do BalanceCard. Sempre com números tabulares. */
+  --text-display-lg: 700 32px/36px var(--font-sans); /* Valores de destaque em telas de detalhe. */
+  --text-h1: 700 24px/30px var(--font-sans); /* Título de tela. */
+  --text-h2: 700 20px/26px var(--font-sans); /* Título de seção (SectionHeader). */
+  --text-h3: 700 16px/22px var(--font-sans); /* Nome em linha de lista e título de card. */
+  --text-body: 500 15px/22px var(--font-sans); /* Texto corrido. */
+  --text-body-sm: 500 13px/18px var(--font-sans); /* Datas e descrições secundárias. */
+  --text-caption: 600 11px/14px var(--font-sans); /* Legendas e rótulos de gráfico. */
+  --text-label: 700 14px/16px var(--font-sans); /* Botões e links de ação. */
+  --text-label-sm: 700 12px/14px var(--font-sans); /* Chips e selos. */
+}
+.display-xl {
+  font-family: var(--font-sans);
+  font-size: 44px;
+  line-height: 48px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.display-lg {
+  font-family: var(--font-sans);
+  font-size: 32px;
+  line-height: 36px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.h1 {
+  font-family: var(--font-sans);
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.h2 {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.h3 {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.body-sm {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.caption {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.label-sm {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 14px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
