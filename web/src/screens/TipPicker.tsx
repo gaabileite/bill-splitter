@@ -2,11 +2,11 @@ import { Card, Chip } from "../ui";
 
 const QUICK = [0, 10, 12, 15, 20];
 
-export function TipPicker({ pct, onChange, title = "Tip" }: { pct: number; onChange: (p: number) => void; title?: string }) {
+export function TipPicker({ pct, onChange, title = "leave a tip?" }: { pct: number; onChange: (p: number) => void; title?: string }) {
   return (
     <Card>
       <h2 className="h3">{title}</h2>
-      <p className="body-sm muted">Added to the total as a percentage.</p>
+      <p className="body-sm muted">totally optional. pick a quick one or type your own.</p>
       <div className="chips" role="group" aria-label="Quick tip percentages">
         {QUICK.map((q) => (
           <Chip key={q} selected={pct === q} onClick={() => onChange(q)}>
@@ -15,7 +15,7 @@ export function TipPicker({ pct, onChange, title = "Tip" }: { pct: number; onCha
         ))}
       </div>
       <label className="tip__custom body-sm muted">
-        Custom %
+        custom %
         <input
           className="field field--price sp-num"
           inputMode="decimal"

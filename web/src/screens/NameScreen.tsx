@@ -18,12 +18,12 @@ export function NameScreen({
 }) {
   return (
     <Screen
-      title={`Person ${index + 1} of ${count}`}
-      subtitle="Who is this?"
+      title={`person ${index + 1} of ${count}`}
+      subtitle={index === 0 ? "first up! what's their name?" : "next up! what's their name?"}
       onBack={onBack}
       footer={
         <Button size="lg" variant="brand" disabled={!name.trim()} onClick={onNext}>
-          Continue
+          continue
         </Button>
       }
     >
@@ -35,9 +35,9 @@ export function NameScreen({
           }}
         >
           <label className="body-sm muted" htmlFor="person-name">
-            Name
+            name
           </label>
-          <input id="person-name" className="field field--block" autoFocus placeholder="e.g. Alex" value={name} onChange={(e) => onChange(e.target.value)} />
+          <input id="person-name" className="field field--block" autoFocus placeholder="e.g. alex" value={name} onChange={(e) => onChange(e.target.value)} />
         </form>
       </Card>
     </Screen>

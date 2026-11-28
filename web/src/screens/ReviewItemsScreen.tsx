@@ -24,8 +24,8 @@ export function ReviewItemsScreen({ items, onBack, onConfirm }: { items: Item[];
 
   return (
     <Screen
-      title="Check Items"
-      subtitle="Fix anything that was misread before splitting."
+      title="look right?"
+      subtitle="we did our best reading it. fix anything that's off and add anything we missed."
       onBack={onBack}
       footer={
         <Button
@@ -34,7 +34,7 @@ export function ReviewItemsScreen({ items, onBack, onConfirm }: { items: Item[];
           disabled={valid.length === 0}
           onClick={() => onConfirm(valid.map((r) => ({ id: r.id, name: r.name.trim(), priceCents: parsePriceToCents(r.price) ?? 0 })))}
         >
-          Continue · {valid.length} {valid.length === 1 ? "Item" : "Items"} · {(total / 100).toFixed(2)}
+          looks good · {valid.length} {valid.length === 1 ? "item" : "items"} · {(total / 100).toFixed(2)}
         </Button>
       }
     >
@@ -44,7 +44,7 @@ export function ReviewItemsScreen({ items, onBack, onConfirm }: { items: Item[];
             <input
               className="field field--grow"
               aria-label={`Item ${i + 1} name`}
-              placeholder="Item name"
+              placeholder="what was it?"
               value={r.name}
               onChange={(e) => update(r.id, { name: e.target.value })}
             />
@@ -61,7 +61,7 @@ export function ReviewItemsScreen({ items, onBack, onConfirm }: { items: Item[];
         </Card>
       ))}
       <Button variant="secondary" icon="plus" onClick={() => setRows((r) => [...r, { id: newId(), name: "", price: "" }])}>
-        Add Item
+        add an item
       </Button>
     </Screen>
   );

@@ -10,15 +10,15 @@ const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 8 *
 
 app.post("/api/extract", upload.single("image"), async (req, res) => {
   const file = req.file;
-  if (!file) return res.status(400).json({ error: "Please attach a photo of the bill." });
+  if (!file) return res.status(400).json({ error: "add a photo of the receipt first." });
   const type = file.mimetype as (typeof ALLOWED_TYPES)[number];
   if (!ALLOWED_TYPES.includes(type)) {
-    return res.status(415).json({ error: "Unsupported image type. Use JPEG, PNG or WebP." });
+    return res.status(415).json({ error: "that file type isn't supported. try a jpeg, png or webp." });
   }
   try {
     res.json(await extractBill(file.buffer, type));
   } catch (err) {
-    const msg = err instanceof ExtractError ? err.message : "Could not read the bill. Try a clearer photo.";
+    const msg = err instanceof ExtractError ? err.message : "hmm, we couldn't read that one. try a clearer photo?";
     if (!(err instanceof ExtractError)) console.error(err);
     res.status(422).json({ error: msg });
   }
@@ -26,7 +26,7 @@ app.post("/api/extract", upload.single("image"), async (req, res) => {
 
 app.use((err: unknown, _req: express.Request, res: express.Response, next: express.NextFunction) => {
   if (err instanceof multer.MulterError) {
-    return res.status(413).json({ error: "That photo is too large (max 8 MB)." });
+    return res.status(413).json({ error: "that photo is too big (max 8 mb)." });
   }
   next(err);
 });

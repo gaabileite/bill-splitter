@@ -55,7 +55,7 @@ export function parseBillJson(text: string): ExtractedBill {
     throw new ExtractError("Model returned invalid JSON");
   }
   const parsed = BillSchema.safeParse(json);
-  if (!parsed.success) throw new ExtractError("Could not find any items on this bill");
+  if (!parsed.success) throw new ExtractError("we couldn't spot any items on that receipt. try a clearer photo?");
   return parsed.data;
 }
 

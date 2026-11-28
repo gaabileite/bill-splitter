@@ -45,23 +45,24 @@ export function SummaryScreen({
 
   return (
     <Screen
-      title="Who Owes What"
+      title="who owes what"
+      subtitle="here's the split. no awkward maths needed."
       onBack={onBack}
       footer={
         <div className="row">
           <Button variant="secondary" icon="copy" onClick={copy}>
-            {copied ? "Copied" : "Copy Summary"}
+            {copied ? "copied!" : "copy summary"}
           </Button>
           <Button variant="primary" icon="repeat" onClick={onReset}>
-            Start Over
+            start over
           </Button>
         </div>
       }
     >
-      {sameTip && <TipPicker title="Tip for Everyone" pct={sharedTipPct} onChange={onSharedTip} />}
+      {sameTip && <TipPicker title="tip for everyone" pct={sharedTipPct} onChange={onSharedTip} />}
 
       <Card xl className="grand">
-        <p className="body-sm muted">Total with tip</p>
+        <p className="body-sm muted">everyone's total, tip included</p>
         <p className="display-xl sp-num" data-testid="grand-total">
           {money(grand)}
         </p>
@@ -69,19 +70,19 @@ export function SummaryScreen({
 
       {leftCents > 0 && (
         <div className="notice notice--warning" role="status">
-          <Chip tone="warning">Not Assigned</Chip>{" "}
-          {left.length} {left.length === 1 ? "item" : "items"} ({money(leftCents)}) {left.length === 1 ? "was" : "were"} not picked by anyone: {left.map((i) => i.name).join(", ")}.
+          <Chip tone="warning">heads up</Chip>{" "}
+          {left.length} {left.length === 1 ? "item" : "items"} ({money(leftCents)}) {left.length === 1 ? "hasn't" : "haven't"} been picked by anyone: {left.map((i) => i.name).join(", ")}. go back if someone forgot.
         </div>
       )}
 
-      <SectionHeader title="Everyone" />
+      <SectionHeader title="the squad" />
       <ul className="list" aria-label="Amounts owed">
         {rows.map((r, i) => (
           <li key={r.id} className="sp-enter" style={{ ["--i" as string]: Math.min(i, 10) }}>
             <Card className="owe">
               <div>
                 <p className="h3">{r.name}</p>
-                <p className="body-sm muted">Tip {r.pct}%</p>
+                <p className="body-sm muted">tip {r.pct}%</p>
               </div>
               <p className="h2 sp-num" data-testid={`owe-${i}`}>
                 {money(r.amount)}

@@ -3,13 +3,13 @@ import { Screen } from "./Layout";
 
 export function ModeScreen({ onBack, onSingle, onGroup }: { onBack: () => void; onSingle: () => void; onGroup: () => void }) {
   return (
-    <Screen title="What Do You Need?" subtitle="Choose how to split this bill." onBack={onBack}>
+    <Screen title="who are we figuring out?" subtitle="pick one. you can always go back." onBack={onBack}>
       <button type="button" className="choice" onClick={onSingle}>
         <Card>
           <div className="choice__row">
             <div>
-              <h2 className="h3">My Bill</h2>
-              <p className="body-sm muted">Tick what you had and see your total.</p>
+              <h2 className="h3">just me</h2>
+              <p className="body-sm muted">tick what you had and see your total.</p>
             </div>
             <Icon name="arrow" />
           </div>
@@ -19,8 +19,8 @@ export function ModeScreen({ onBack, onSingle, onGroup }: { onBack: () => void; 
         <Card>
           <div className="choice__row">
             <div>
-              <h2 className="h3">Everyone's Bill</h2>
-              <p className="body-sm muted">Go person by person and see who owes what.</p>
+              <h2 className="h3">the whole table</h2>
+              <p className="body-sm muted">go person by person and see who owes what.</p>
             </div>
             <Icon name="arrow" />
           </div>

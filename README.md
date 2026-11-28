@@ -1,4 +1,6 @@
-# Bill Splitter
+# chipp
+
+chipp: split the bill, not the friendship.
 
 Take or upload a photo of a restaurant bill, and the app reads the items and prices for you. Then split it two ways:
 

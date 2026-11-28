@@ -33,7 +33,7 @@ export function ChecklistScreen({ title, subtitle, items, selected, currency, on
         <>
           <div className="totalbar" aria-live="polite">
             <div>
-              <p className="caption muted">{tip ? `Subtotal ${money(subtotal)} + tip ${money(tipAmt)}` : `Subtotal`}</p>
+              <p className="caption muted">{tip ? `items ${money(subtotal)} + tip ${money(tipAmt)}` : `items so far`}</p>
               <p className="display-lg sp-num" data-testid="running-total">
                 {money(total)}
               </p>

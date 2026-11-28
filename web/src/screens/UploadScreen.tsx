@@ -9,7 +9,7 @@ interface ApiBill {
   items: { name: string; quantity: number; lineTotal: number }[];
 }
 
-export function UploadScreen({ onDone }: { onDone: (items: Item[], currency: string) => void }) {
+export function UploadScreen({ onDone, onBack }: { onDone: (items: Item[], currency: string) => void; onBack: () => void }) {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -41,21 +41,21 @@ export function UploadScreen({ onDone }: { onDone: (items: Item[], currency: str
       body.append("image", blob, "bill.jpg");
       const res = await fetch("/api/extract", { method: "POST", body });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || "Could not read the bill.");
+      if (!res.ok) throw new Error(data.error || "hmm, we couldn't read that one. try a clearer photo?");
       const bill = data as ApiBill;
       onDone(
         expandItems(bill.items.map((i) => ({ name: i.name, quantity: i.quantity, lineTotalCents: Math.round(i.lineTotal * 100) }))),
         bill.currency,
       );
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong. Try again.");
+      setError(e instanceof Error ? e.message : "something went wrong on our end. give it another go?");
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <Screen title="Split a Bill" subtitle="Take a photo of the bill or upload one.">
+    <Screen title="add your receipt" subtitle="snap it or upload it. we'll do the reading." onBack={onBack}>
       <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden data-testid="camera-input" onChange={(e) => pick(e.target.files?.[0])} />
       <input ref={galleryRef} type="file" accept="image/*" hidden data-testid="gallery-input" onChange={(e) => pick(e.target.files?.[0])} />
 
@@ -63,16 +63,16 @@ export function UploadScreen({ onDone }: { onDone: (items: Item[], currency: str
         {preview ? (
           <img className="upload__preview" src={preview} alt="Selected bill" />
         ) : (
-          <div className="upload__empty body muted">No photo yet</div>
+          <div className="upload__empty body muted">your receipt will show up here</div>
         )}
       </Card>
 
       <div className="row">
         <Button variant="secondary" icon="camera" onClick={() => cameraRef.current?.click()} disabled={busy}>
-          Take Photo
+          take photo
         </Button>
         <Button variant="secondary" icon="image" onClick={() => galleryRef.current?.click()} disabled={busy}>
-          Upload
+          upload
         </Button>
       </div>
 
@@ -83,11 +83,12 @@ export function UploadScreen({ onDone }: { onDone: (items: Item[], currency: str
       )}
 
       <Button size="lg" variant="brand" disabled={!file || busy} onClick={extract}>
-        {busy ? "Reading Bill…" : error ? "Try Again" : "Read Bill"}
+        {busy ? "reading your receipt…" : error ? "try again" : "read my receipt"}
       </Button>
+      {!busy && !error && <p className="body-sm muted tip">pro tip: lay it flat, use good light and get the whole receipt in frame.</p>}
       {busy && <div className="sp-skeleton" style={{ height: 56 }} aria-hidden="true" />}
       <Button variant="ghost" disabled={busy} onClick={() => onDone([], "USD")}>
-        Enter Items Manually
+        type it in instead
       </Button>
     </Screen>
   );

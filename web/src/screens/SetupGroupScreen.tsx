@@ -17,16 +17,16 @@ export function SetupGroupScreen({
   const [same, setSame] = useState(initialSameTip ? "same" : "different");
   return (
     <Screen
-      title="Who's at the Table?"
+      title="who's at the table?"
       onBack={onBack}
       footer={
         <Button size="lg" variant="brand" onClick={() => onStart(count, same === "same")}>
-          Start
+          let's go
         </Button>
       }
     >
       <Card>
-        <p className="body-sm muted">Number of people</p>
+        <p className="body-sm muted">how many people?</p>
         <div className="stepper">
           <Button variant="secondary" iconOnly icon="minus" label="Fewer people" disabled={count <= 2} onClick={() => setCount((c) => c - 1)} />
           <output className="display-lg sp-num" aria-live="polite" data-testid="people-count">
@@ -37,15 +37,15 @@ export function SetupGroupScreen({
       </Card>
       <Card>
         <p className="body-sm muted" style={{ marginBottom: 12 }}>
-          Tip
+          how do you want to tip?
         </p>
         <SegmentedControl
           label="Tip type"
           value={same}
           onChange={setSame}
           options={[
-            { value: "same", label: "Same for everyone" },
-            { value: "different", label: "Different tips" },
+            { value: "same", label: "one tip for all" },
+            { value: "different", label: "tip per person" },
           ]}
         />
       </Card>
