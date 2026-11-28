@@ -1,5 +1,5 @@
 import type { Item } from "../lib/split";
-import { Button, Card, Chip, Icon } from "../ui";
+import { Card, Chip, Icon } from "../ui";
 import { ChippLogo, ChippMark } from "../ui/Logo";
 import { Uploader } from "./Uploader";
 
@@ -32,8 +32,6 @@ export function LandingScreen({ onDone }: { onDone: (items: Item[], currency: st
         </div>
       </section>
 
-      <Uploader onDone={onDone} />
-
       <ol className="steps" aria-label="how it works">
         {STEPS.map((label, i) => (
           <li key={label} className="steps__item sp-enter" style={{ ["--i" as string]: i + 2 }}>
@@ -55,13 +53,7 @@ export function LandingScreen({ onDone }: { onDone: (items: Item[], currency: st
         </Card>
       </section>
 
-      <footer className="landing__cta">
-        <p className="h2">ready when you are.</p>
-        <Button size="lg" variant="primary" icon="arrow" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
-          let's split it
-        </Button>
-        <p className="caption muted">made for dinners, trips and group chats.</p>
-      </footer>
+      <Uploader onDone={onDone} />
     </main>
   );
 }
