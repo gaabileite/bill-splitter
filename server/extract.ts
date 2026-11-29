@@ -1,9 +1,9 @@
-import { extractWithClaude } from "./providers/claude";
-import { extractWithGemini } from "./providers/gemini";
-import { ExtractError, type ExtractedBill, type MediaType } from "./shared";
+import { extractWithClaude } from "./providers/claude.js";
+import { extractWithGemini } from "./providers/gemini.js";
+import { ExtractError, type ExtractedBill, type MediaType } from "./shared.js";
 
-export { ALLOWED_TYPES, ExtractError, parseBillJson } from "./shared";
-export type { ExtractedBill, MediaType } from "./shared";
+export { ALLOWED_TYPES, ExtractError, parseBillJson } from "./shared.js";
+export type { ExtractedBill, MediaType } from "./shared.js";
 
 export const MOCK_BILL: ExtractedBill = {
   currency: "USD",

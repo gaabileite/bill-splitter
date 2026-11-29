@@ -34,6 +34,17 @@ If both keys are set, Gemini is used. Force one with `EXTRACT_PROVIDER=gemini|cl
 
 No API key yet? `npm run dev:mock` returns a canned bill so you can try the whole flow.
 
+## Deploy to Vercel
+
+The web app is served from Vercel's CDN and `api/extract.ts` runs as a serverless function (the same Express app that `npm run dev` uses, see `server/app.ts`).
+
+1. Push the repo to GitHub, then in Vercel choose **Add New → Project** and import it.
+2. Leave the framework and build settings alone: `vercel.json` already sets the build command (`npm run build`) and output folder (`web/dist`).
+3. Before deploying, add your key under **Settings → Environment Variables** (for example `GEMINI_API_KEY`; optionally `GEMINI_MODEL`, `EXTRACT_PROVIDER`). Never commit keys, and don't set `MOCK_EXTRACT` in production.
+4. Deploy, open the URL, and try a real receipt. Errors from the model show up under **Logs** for the project.
+
+Notes: Vercel limits request bodies to about 4.5 MB (photos are shrunk in the browser first, so this is fine) and the function is allowed up to 30 s per receipt. Changing environment variables only affects new deployments, so redeploy after editing them.
+
 ## Scripts
 
 | Command | What it does |

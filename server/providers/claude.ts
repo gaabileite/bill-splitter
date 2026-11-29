@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { PROMPT, parseBillJson, type ExtractedBill, type MediaType } from "../shared";
+import { PROMPT, parseBillJson, type ExtractedBill, type MediaType } from "../shared.js";
 
 /** Defaults to Haiku (fast and cheap). Set CLAUDE_MODEL in .env to try another model. */
 export const CLAUDE_DEFAULT_MODEL = "claude-haiku-5-5";

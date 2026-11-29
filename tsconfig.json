@@ -11,5 +11,5 @@
     "esModuleInterop": true,
     "types": ["node"]
   },
-  "include": ["web/src", "server", "web/vite.config.ts"]
+  "include": ["web/src", "server", "api", "web/vite.config.ts"]
 }

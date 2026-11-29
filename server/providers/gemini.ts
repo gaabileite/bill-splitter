@@ -1,4 +1,4 @@
-import { ExtractError, PROMPT, parseBillJson, type ExtractedBill, type MediaType } from "../shared";
+import { ExtractError, PROMPT, parseBillJson, type ExtractedBill, type MediaType } from "../shared.js";
 
 /** Gemini 3 Flash has a free tier per Google's docs. Preview model names change: override with GEMINI_MODEL in .env. */
 export const GEMINI_DEFAULT_MODEL = "gemini-3-flash-preview";
